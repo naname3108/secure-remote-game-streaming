@@ -3,7 +3,7 @@
 A hands-on network security project. I audited my own home network's remote access setup from the attacker's side of the internet, found that it was exposing far more than intended (including the router's admin login), and replaced it with a hardened WireGuard VPN. Then I proved the fix with before-and-after scans and performance tests.
 
 **Course:** ITC 663 Network Security, Missouri State University (Fall 2026)  
-**Type:** Implementation project  
+**Type:** Implementation project · **Instructor:** Jason Speer  
 **Full report:** [PDF](report/ITC663_Final_Project_Report.pdf) · [Word](report/ITC663_Final_Project_Report.docx)
 
 ---
@@ -35,6 +35,20 @@ I stream games from my home PC using **Sunshine** (host) and **Moonlight** (clie
 | Clients | Windows laptop and Android phone running Moonlight + WireGuard |
 | Outside network | T-Mobile hotspot / 5G (to test like a real external attacker) |
 | Tools | Nmap 7.993, Shodan, WireGuard, Moonlight performance overlay |
+
+## Objectives
+
+1. Identify the attack surface created by port forwarding.
+2. Implement a VPN that removes that exposure.
+3. Measure whether the VPN affects streaming performance.
+
+All three were met.
+
+## Why WireGuard on the Router (vs. Tailscale)
+
+- **Built in.** The ASUS firmware already includes a WireGuard server, so no extra software or third-party account was needed.
+- **Protects the edge.** The VPN terminates on the router, in front of every device, not on one host.
+- **Measurable.** It exposes a single UDP port that stays silent to unauthenticated traffic, which makes the before/after scans clear.
 
 ## Methodology
 
@@ -103,6 +117,19 @@ The same design works on an Android phone over 5G, using a **separate WireGuard 
 - **UPnP can quietly undo hardening.** Disabling it in every place was necessary for the fix to last.
 - **Shodan does the attacker's reconnaissance for them.** Exposed devices are searchable by model.
 - **One device, one key.** Per-device WireGuard peers make revocation and auditing possible.
+
+## Connection to Course Concepts
+
+- **Firewalls:** replaced permissive inbound exceptions with a deny-by-default posture, the same policy design practiced in the course's OPNsense, pfSense, and Windows Defender Firewall labs.
+- **VPNs:** deployed and tested a WireGuard tunnel with per-device keys.
+- **Secure design:** moved the trust boundary to the network edge, following zero trust principles (NIST SP 800-207).
+
+## Future Improvements
+
+- Delete the stored (disabled) port forwarding rules instead of only turning them off.
+- Rebuild the edge on **OPNsense/pfSense with Suricata IDS** to log and alert on scans against the WireGuard port.
+- Evaluate **Tailscale** for networks behind carrier-grade NAT, where no inbound port can be opened.
+- Use split tunneling on mobile devices, and switch router local login to HTTPS only.
 
 ## Skills Demonstrated
 
